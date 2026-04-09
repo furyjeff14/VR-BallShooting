@@ -1,26 +1,35 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Ball : MonoBehaviour
 {
     private Vector3 initialPos;
-    private Rigidbody rBody;
+    private Rigidbody rb;
 
     private void Start()
     {
-        rBody = GetComponent<Rigidbody>();
+        rb = GetComponent<Rigidbody>();
         initialPos = transform.position;
     }
 
+    //For debug
+    /*private void Update()
+    {
+        if(Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            transform.position = initialPos;
+        }
+    }*/
+
     private void OnTriggerStay(Collider other)
     {
-        Debug.Log("On trigger stay with: " + other.gameObject.name);
-        //Set only the ball can be grabbed
         if (other.CompareTag(StringConstants.OutOfBoundsTag))
         {
-            rBody.linearVelocity = Vector3.zero;
-            rBody.angularVelocity = Vector3.zero;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
             transform.position = initialPos;
         }
     }
-
 }

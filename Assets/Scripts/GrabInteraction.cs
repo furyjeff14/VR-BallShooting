@@ -12,17 +12,19 @@ public class GrabInteraction : MonoBehaviour
     private Quaternion lastRotation;
     private Vector3 currentVelocity;
     private Vector3 currentAngularVelocity;
-    private float forceMultiplier = 1.5f; // Adjust this value to increase/decrease throw strength
+    private float forceMultiplier = 1.3f; // Adjust this value to increase/decrease throw strength
+
+    public float followForce = 50f;
+    public float velocityDamping = 0.95f;
+    public float holdDrag = 2f;
 
     private void OnTriggerStay(Collider other)
     {
-        Debug.Log("On trigger stay with: " + other.gameObject.name);
         //Set only the ball can be grabbed
         if (heldObject == null && other.CompareTag(StringConstants.BallTag))
         {
             if (grabAction.action.ReadValue<float>() > 0.4f)
             {
-                Debug.Log("Grabbing object");
                 GrabObject(other.gameObject);
             }
         }
@@ -40,24 +42,35 @@ public class GrabInteraction : MonoBehaviour
 
     private void Update()
     {
-        //Debug.Log("grip button: " + grabAction.action.ReadValue<float>());
-        if (heldObject != null && grabAction.action.ReadValue<float>() < 0.2f)
+        float grip = grabAction.action.ReadValue<float>();
+
+        if (heldObject != null && grip < 1f)
         {
             ReleaseObject();
         }
 
-        // Compute velocity
         currentVelocity = ((transform.position - lastPosition) / Time.deltaTime) * forceMultiplier;
 
-        // Compute angular velocity in radians/sec
         Quaternion deltaRotation = transform.rotation * Quaternion.Inverse(lastRotation);
         deltaRotation.ToAngleAxis(out float angle, out Vector3 axis);
-        if (angle > 180f) angle -= 360f; // wrap angle
+        if (angle > 180f) angle -= 360f;
+
         currentAngularVelocity = axis * angle * Mathf.Deg2Rad / Time.deltaTime;
 
-        // Store last frame values
         lastPosition = transform.position;
         lastRotation = transform.rotation;
+
+        if (heldObject != null)
+        {
+           // Vector3 targetPosition = transform.position + transform.forward * 0.15f;
+          //  Vector3 direction = targetPosition - heldRigidbody.position;
+
+            // Apply spring force
+           // heldRigidbody.AddForce(direction * followForce, ForceMode.Acceleration);
+
+            // Damp velocity for stability
+            //heldRigidbody.linearVelocity *= velocityDamping;
+        }
     }
 
     private void GrabObject(GameObject obj)
