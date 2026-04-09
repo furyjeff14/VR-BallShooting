@@ -59,18 +59,6 @@ public class GrabInteraction : MonoBehaviour
 
         lastPosition = transform.position;
         lastRotation = transform.rotation;
-
-        if (heldObject != null)
-        {
-           // Vector3 targetPosition = transform.position + transform.forward * 0.15f;
-          //  Vector3 direction = targetPosition - heldRigidbody.position;
-
-            // Apply spring force
-           // heldRigidbody.AddForce(direction * followForce, ForceMode.Acceleration);
-
-            // Damp velocity for stability
-            //heldRigidbody.linearVelocity *= velocityDamping;
-        }
     }
 
     private void GrabObject(GameObject obj)
